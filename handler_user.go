@@ -20,7 +20,7 @@ func (apiCfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Reques
 	params := parameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
-		respondWithError(w, 400, fmt.Sprintf("Error parsing json: %v\n", err))
+		respondWithError(w, 400, fmt.Sprintf("Error parsing json: %v", err))
 		return
 	}
 
@@ -31,9 +31,13 @@ func (apiCfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Reques
 		UpdatedAt: time.Now().UTC(),
 	})
 	if err != nil {
-		respondWithError(w, 400, fmt.Sprintf("Error creating the user: %v\n", err))
+		respondWithError(w, 400, fmt.Sprintf("Error creating the user: %v", err))
 		return
 	}
 
+	respondWithJson(w, 201, databaseUserToUser(user))
+}
+
+func (apiCfg *apiConfig) handlerGetUserByAPI(w http.ResponseWriter, r *http.Request, user database.User) {
 	respondWithJson(w, 200, databaseUserToUser(user))
 }
