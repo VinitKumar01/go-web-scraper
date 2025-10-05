@@ -2,11 +2,14 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/vinitkumar01/go-web-scraper/internal/database"
 )
 
@@ -48,7 +51,37 @@ func scrapeFeed(db *database.Queries, wg *sync.WaitGroup, feed database.Feed) {
 	}
 
 	for _, item := range rssFeed.Channel.Item {
-		fmt.Printf("Found post: %v \n- On feed: %v\n", item.Title, feed.FeedName)
+		description := sql.NullString{}
+		if item.Description != "" {
+			description.String = item.Description
+			description.Valid = true
+		}
+
+		// TODO: currently parsing a specific date type, make it parse others too
+		pubtime, err := time.Parse(time.RFC1123Z, item.PubDate)
+		if err != nil {
+			fmt.Printf("Error while parsing time: %v\n", err)
+			continue
+		}
+
+		_, err = db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Url:         item.Link,
+			FeedID:      feed.ID,
+			Description: description,
+			Title:       item.Title,
+			PublishedAt: pubtime,
+		})
+		if err != nil {
+			if strings.Contains(err.Error(), "duplicate key") {
+				continue
+			}
+
+			fmt.Printf("Error creating post: %v\n", err)
+			continue
+		}
 	}
 	log.Printf("Feed '%v' collected, %v posts found\n", feed.FeedName, len(rssFeed.Channel.Item))
 }

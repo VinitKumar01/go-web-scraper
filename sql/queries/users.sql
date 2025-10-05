@@ -2,4 +2,4 @@
 INSERT INTO users (id, username, created_at, updated_at, api_key) VALUES ($1, $2, $3, $4, encode(sha256(random()::TEXT::BYTEA), 'hex')) RETURNING *;
 
 -- name: GetUserByAPIKey :one
-SELECT * FROM USERS WHERE api_key = $1;
+SELECT * FROM users WHERE api_key = $1;

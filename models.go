@@ -32,6 +32,17 @@ type feedFollow struct {
 	FeedId     uuid.UUID `json:"feed_id"`
 }
 
+type post struct {
+	ID          uuid.UUID `json:"id"`
+	Created_at  time.Time `json:"created_at"`
+	Updated_at  time.Time `json:"updated_at"`
+	Title       string    `json:"title"`
+	Url         string    `json:"url"`
+	Description *string   `json:"description"`
+	FeedId      uuid.UUID `json:"feed_id"`
+	PublishedAt time.Time `json:"published_at"`
+}
+
 func databaseUserToUser(dbUser database.User) user {
 	return user{
 		ID:         dbUser.ID,
@@ -79,4 +90,31 @@ func databaseFeedFollowsToFeedFollows(dbFeedFollows []database.FeedFollow) []fee
 	}
 
 	return feedFollows
+}
+
+func databasePostToPost(dbPost database.Post) post {
+	var description *string
+	if dbPost.Description.Valid {
+		description = &dbPost.Description.String
+	}
+
+	return post{
+		ID:          dbPost.ID,
+		Created_at:  dbPost.CreatedAt,
+		Updated_at:  dbPost.UpdatedAt,
+		Url:         dbPost.Url,
+		Title:       dbPost.Title,
+		Description: description,
+		PublishedAt: dbPost.PublishedAt,
+		FeedId:      dbPost.FeedID,
+	}
+}
+
+func databasePostsToPosts(dbPosts []database.Post) []post {
+	posts := []post{}
+	for _, dbPost := range dbPosts {
+		posts = append(posts, databasePostToPost(dbPost))
+	}
+
+	return posts
 }
